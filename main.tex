@@ -1,0 +1,765 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,textwidth=6.34in,textheight=8.96in,centering,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage[hidelinks,bookmarksnumbered]{hyperref}
+\hypersetup{
+  pdftitle={Sharp Minimax Rates for One-Bit Mean Estimation with r Batches and s Intervals},
+  pdfauthor={Peiwei Wu and Qian Peng},
+  pdfsubject={Sample complexity of scalar mean estimation under a central moment bound},
+  pdfkeywords={one-bit mean estimation, minimax rates, batched queries, interval queries}
+}
+\input{glyphtounicode}
+\pdfgentounicode=1
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\setlength{\parindent}{1.3em}
+\setlength{\emergencystretch}{1em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\DeclareMathOperator{\Var}{Var}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\KL}[2]{D(#1\Vert #2)}
+
+\title{\vspace{-2.4em}Sharp Minimax Rates for One-Bit Mean Estimation\\[2pt]
+  with \(r\) Batches and \(s\) Intervals}
+\author{Peiwei Wu \and Qian Peng\thanks{Corresponding author. Email: \texttt{qianpeng@student.unimelb.edu.au}}}
+\date{December 28, 2026}
+
+\begin{document}
+\maketitle
+\begin{abstract}
+The minimax sample size for one-bit mean estimation in at most \(r\) batches
+with at most \(s\) intervals per query is
+\[
+  \Theta_{p,r,\delta}\!\left(\log(2M)+R_p(u)+\frac{(Mu^2)^{1/r}}{s}\right).
+\]
+Each query tests membership of a fresh independent observation in a union
+of intervals. Only earlier batches can guide the choice of queries.
+The scalar mean satisfies \(|\mu|\le\lambda\) and
+\(\E|X-\mu|^p\le\sigma^p\). We require absolute error at most \(\epsilon\)
+with probability at least \(1-\delta\). For fixed \(p>1\), integer \(r\ge2\)
+and \(0<\delta<1/2\), the bounds hold uniformly over
+\(M=\lambda/\sigma\ge1\), \(u=\sigma/\epsilon\ge16\) and integers \(s\ge1\).
+The moment term \(R_p(u)\) is \(u^2\) for \(p>2\), \(u^2\log u\) for \(p=2\)
+and \(u^{p/(p-1)}\) for \(1<p<2\).
+The lower bound counts how many pairs of atoms the queries can separate
+across a tree of batch responses. A matching protocol narrows the mean
+range before a final batch of multiscale measurements.
+For \(s=1\), one-sided thresholds alone attain the same rate.
+\end{abstract}
+
+\section{Model and main result}\label{sec:model}
+
+A threshold at a single location can be informative for some means and
+nearly deterministic for others. Two resources let a protocol cover more
+locations. A query can test several intervals at once, and a later batch
+can concentrate its queries where the earlier replies place the mean.
+We quantify how these resources affect the total number of observations.
+
+Fix \(p>1\), an integer \(r\ge2\) and \(0<\delta<1/2\). Let \(s\ge1\) be
+an integer, \(\lambda\ge\sigma>0\) and \(0<\epsilon\le\sigma/16\).
+The unknown law \(P\) on \(\R\) has mean \(\mu=\E_P X\) and satisfies
+\[
+  |\mu|\le\lambda,\qquad \E_P|X-\mu|^p\le\sigma^p.
+\]
+Each agent observes one independent draw \(X_i\) from \(P\) and reports
+\(\ind\{X_i\in A_i\}\). Every realized \(A_i\) must be a union of at most
+\(s\) intervals. We allow rays, singletons and either choice of endpoint
+inclusion. The protocol may use public randomness and private coins,
+all independent of the samples. It chooses the size and the entire query
+list of each batch using only these coins and replies from earlier batches.
+
+Write \(n^*\) for the least cap on the total number of agents on every
+run of a protocol using at most \(r\) batches and satisfying
+\[
+  \sup_P \Pr_P\{|\widehat\mu-\mu|>\epsilon\}\le\delta .
+\]
+The probability includes protocol randomness. Put \(M=\lambda/\sigma\)
+and \(u=\sigma/\epsilon\). All logarithms are natural unless a base is given.
+
+\begin{theorem}[Minimax sample size]\label{thm:main}
+Uniformly over \(M\ge1\), \(u\ge16\) and integers \(s\ge1\),
+\begin{equation}\label{eq:rate}
+  n^*=\Theta_{p,r,\delta}\!\left(
+     \log(2M)+R_p(u)+\frac{(Mu^2)^{1/r}}{s}\right),
+  \qquad
+  R_p(u)=
+  \begin{cases}
+      u^2 & p>2,\\
+      u^2\log u & p=2,\\
+      u^{p/(p-1)} & 1<p<2.
+  \end{cases}
+\end{equation}
+For \(s=1\), the same bounds hold if all queries must have the form
+\(\ind\{X_i\ge t_i\}\).
+\end{theorem}
+
+Let \(F=\log(2M)+R_p(u)\). The additional cost of limiting batches and
+intervals equals \(F\) in the rate formula when \(Mu^2=(sF)^r\).
+Below this transition the sample size is of order \(F\), and above it
+the term \((Mu^2)^{1/r}/s\) governs. For example, with two batches and
+thresholds the additional term is \(u\sqrt M\). At \(p=2\) the total cost
+in this example is of order \(\log(2M)+u^2\log u+u\sqrt M\).
+The constants in \eqref{eq:rate} may depend on \(p,r,\delta\) throughout.
+
+\paragraph{Relation to earlier work.}
+Lau and Scarlett studied sequential thresholds and the information cost
+of one-bit observations under moment bounds~\cite{sequential}.
+They asked whether order-optimal estimation with general binary queries
+requires interaction~\cite{question}. Miao~\cite{miao}, Hu and
+Zhong~\cite{hu}, and Lau and Scarlett~\cite{intervals} gave nonadaptive
+constructions for general queries. For unions of \(s\) intervals, Lau and
+Scarlett~\cite[Secs.~3--4]{intervals} obtained the one-batch cost
+\(Mu^2/s\) in addition to \(F\) at fixed confidence, and proposed studying
+the effect of multiple rounds. Theorem~\ref{thm:main} determines this
+dependence for every fixed \(r\ge2\). We prove both bounds directly,
+including the one-batch estimates used in our construction.
+
+\paragraph{Proof strategy.}
+The lower bound pairs two experiments at each of many possible
+locations. Testing requires \(\Omega_\delta(u^2)\) informative queries per location
+in expectation.
+An endpoint count limits both the number of informative queries and the
+number of different histories a batch can create. For the upper bound,
+a batch of order \(B\) queries can shrink the search radius by a factor
+of order \(sB\) until the radius reaches a constant. After \(r-1\) such
+steps the remaining location cost in the last batch is of order
+\(Mu^2/(s^rB^{r-1})\), apart from the cost at constant radius. Equating
+this expression to \(B\) gives the last term of \eqref{eq:rate}.
+
+\paragraph{Normalization.}
+Divide observations and means by \(\sigma\) and multiply the final
+estimate by \(\sigma\). This scaling preserves the query class. Henceforth
+\(|\mu|\le M\), \(V=|X-\mu|\) satisfies \(\E V^p\le1\), and the desired
+accuracy is \(1/u\). We have \(\E V\le1\) by \(pt\le t^p+p-1\) for
+\(t\ge0\). We use \(\Pr(Z\ge a)\le\E Z/a\) for \(Z\ge0\) and \(a>0\),
+which follows by integrating \(Z\ge a\ind\{Z\ge a\}\). Applied to a
+squared deviation, this gives Chebyshev's inequality.
+
+\section{Information in an adaptive transcript}\label{sec:testing}
+
+Consider a protocol satisfying the error guarantee with budget \(n\).
+Include all its data-independent coins, even private and decoder coins,
+in a random seed \(W\). Revealing the seed for a lower bound leaves the
+original decision rule available. Order the replies within each batch
+and pad stopped paths with deterministic zeros to obtain a transcript
+\((W,Y_1,\ldots,Y_n)\). The seed and the replies determine all queries,
+batch boundaries and stopping decisions.
+
+For two Bernoulli probabilities \(a,b\), write
+\[
+ d(a,b)=a\log\frac{a}{b}+(1-a)\log\frac{1-a}{1-b}
+\]
+with the limiting conventions, including \(d(0,0)=d(1,1)=0\). For
+\(0<b<1\),
+\begin{equation}\label{eq:binary}
+  2(a-b)^2\le d(a,b)\le\frac{(a-b)^2}{b(1-b)} .
+\end{equation}
+Indeed, as a function of \(a\) the divergence and its first derivative
+vanish at \(b\), and the second derivative is \(1/[a(1-a)]\ge4\).
+This proves the lower bound, including the endpoints by continuity.
+The upper bound follows by applying \(\log x\le x-1\) to both terms.
+
+Let \(P,Q\) now denote two transcript laws. In each comparison
+the second input law charges every atom charged by the first, so
+\(P\ll Q\). The relative entropy \(\KL{P}{Q}\) is the \(P\)-expectation
+of the log likelihood ratio. For any event \(E\),
+\[
+  \KL{P}{Q}\ge d(P(E),Q(E)).
+\]
+To see this, integrate \(z\log z\) for \(z=dP/dQ\) against \(Q\) on each
+of \(E,E^c\). On each part convexity gives a lower bound equal to its
+\(Q\)-mass times the function at the average ratio. Summing proves the
+claim, with zero masses handled by limits. If the two means differ by
+more than \(2/u\), the event that the estimate is within \(1/u\) of the
+first mean has probabilities at least \(1-\delta\) under \(P\) and at
+most \(\delta\) under \(Q\). Thus
+\begin{equation}\label{eq:test}
+  \KL{P}{Q}\ge\kappa,\qquad \kappa=2(1-2\delta)^2>0 .
+\end{equation}
+
+The seed has the same distribution under both experiments. At a fixed
+seed, factor each reply string probability into successive conditional
+probabilities. Taking the log ratio and averaging each term first over
+the next bit and then over the prefix and seed gives
+\begin{equation}\label{eq:chain}
+  \KL{P}{Q}=\E_P\sum_{i=1}^n
+       d\bigl(a_i(W,Y_{<i}),b_i(W,Y_{<i})\bigr).
+\end{equation}
+Here \(Y_{<i}=(Y_1,\ldots,Y_{i-1})\). Both probabilities \(a_i,b_i\)
+refer to the same query at that prefix. Every prefix of positive
+probability under the first experiment also has positive probability
+under the second for almost every relevant seed. Since each observation
+is fresh, the probabilities are the two input masses of the query set.
+Padding contributes zero. In particular, \eqref{eq:chain} averages over
+the randomness of the observations themselves.
+
+\section{How many locations can the batches distinguish?}\label{sec:tree}
+
+Set \(m=\floor{M}\ge M/2\). For \(j=0,\ldots,m-1\) form a cell with
+center \(z_j=2j-(m-1)\) and two atoms \(x_{j,0}=z_j-1/2\) and
+\(x_{j,1}=z_j+1/2\). The cells have disjoint convex hulls in \([-M,M]\).
+The laws \(P_j^-\) and \(P_j^+\) put respective probabilities
+\[
+  q_-=\tfrac12-2/u,\qquad q_+=\tfrac12+2/u
+\]
+on the right atom and the remaining mass on the left. Their means differ
+by \(4/u\). Each atom lies within one unit of its law's mean.
+
+A query \emph{separates} cell \(j\) if it gives different answers on its
+two atoms. Let \(N_j\) count separating queries on a run with input
+\(P_j^-\), and let \(\E_{j,-}\) include the protocol coins. A separating
+query gives probabilities \(q_-,q_+\) or their complements. Since
+\(q_+(1-q_+)\ge3/16\), its divergence is at most \(128/u^2\) by
+\eqref{eq:binary}. Every other query has divergence zero.
+Equations~\eqref{eq:test} and~\eqref{eq:chain} give
+\begin{equation}\label{eq:separations}
+   \E_{j,-}N_j\ge \kappa u^2/128 \qquad(0\le j<m).
+\end{equation}
+In particular, \(n\ge\kappa u^2/128\) for every \(p>1\).
+
+\begin{lemma}[Endpoint count]\label{lem:count}
+Fix any subset of the ordered cells and any list of \(b\) queries.
+At most \(2sb\) query--cell pairs are separating. If each query position
+uses a fixed choice of left or right atom common to all these cells,
+the resulting reply vectors take at most \(1+2sb\) distinct values.
+\end{lemma}
+
+\begin{proof}
+Along an increasing list of points, membership in a union of at most
+\(s\) intervals has at most \(s\) runs of ones and hence at most \(2s\)
+changes. This holds for atoms on endpoints as well. List both atoms of
+each cell in order. Each separated cell consumes a distinct change,
+giving the first bound after summation over queries. For the second
+bound, list only the chosen atom for each cell in a given coordinate.
+That list is still increasing. The vector can change only where some
+coordinate changes, so it changes at most \(2sb\) times.
+\end{proof}
+
+For example, on the pairs \((0,1)\) and \((2,3)\), the interval
+\([1,3)\) has membership string \(0110\) and separates both pairs.
+Moreover, the lemma applies to one common list of queries. With
+\(t^2\) cells in \(t\) consecutive blocks of size \(t\), a first batch
+of \(t-1\) thresholds in the gaps identifies the block. A second batch
+of \(t\) thresholds can then split every cell of that block. The total
+over cells is \(t^2\) separations even though each run uses only \(2t-1\)
+queries. This is why we count the occupied nodes of the protocol tree.
+
+\begin{lemma}[Coupled experiments]\label{lem:tree}
+For any protocol with budget \(n\) and at most \(r\) batches,
+\begin{equation}\label{eq:tree}
+  \sum_{j=0}^{m-1}\E_{j,-}N_j\le (1+2sn)^r-1 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Fix the seed. Independently draw an array of Bernoulli\((q_-)\) variables
+with one row for each batch and \(n\) columns. Run the protocol on every
+cell using this same array. In position \(i\) of batch \(\ell\), select
+the left or right atom of the current cell according to entry \((\ell,i)\).
+For any one cell, all queries and the batch size are determined before
+the current row is read. The new row is independent of preceding rows,
+so each run has exactly its required conditional law given the seed.
+
+Now fix the array for counting. At a node, the cells sharing the history
+have a common batch size \(b\) and a common list of queries. By
+Lemma~\ref{lem:count}, at most \(2sb\) separations occur there and at
+most \(1+2sb\) children are occupied. A child may contain a disconnected
+subset of the ordered cells. Stopped paths continue with empty batches.
+With \(D=1+2sn\), at most \(D^\ell\) nodes are occupied before batch
+\(\ell+1\). Summing the separations over nodes gives, for every array,
+\[
+   \sum_{j=0}^{m-1}N_j\le
+   \sum_{\ell=0}^{r-1}(D-1)D^\ell=D^r-1 .
+\]
+Averaging over the array and the seed proves \eqref{eq:tree} by the
+marginal law of each run.
+\end{proof}
+
+The array couples only the minus experiments. It enters neither
+likelihood in \eqref{eq:chain}. Conditioning on the sampled atom choices
+in that identity would make the replies deterministic and would lose
+the information in the probabilities of the choices themselves.
+Since \eqref{eq:separations} forces \(n\ge1\), we have \(1+2sn\le3sn\).
+Combining \eqref{eq:separations} and \eqref{eq:tree} yields
+\begin{equation}\label{eq:batchlower}
+  (3sn)^r\ge m\kappa u^2/128\ge M\kappa u^2/256 .
+\end{equation}
+
+\section{Location and moment lower bounds}\label{sec:other}
+
+The following bounds hold even with arbitrary measurable binary queries
+and feedback after every reply.
+
+\paragraph{Location.}
+Consider the \(2m+1\) point masses at integers from \(-m\) to \(m\).
+Their success intervals are disjoint. For a fixed seed, each padded
+string gives just one estimate, so at most \(2^n\) of these inputs can
+succeed. Averaging gives \(2^n\ge(1-\delta)(2m+1)\). For \(M\ge4\) use
+\(2m+1\ge M\), and for smaller \(M\) use \(n\ge1\). Thus
+\(n\gtrsim\log(2M)\).
+
+\paragraph{Moments below two.}
+For \(1<p<2\), compare a point mass at zero with a law putting mass
+\(q=4/(ua)\) at \(a=(u/8)^{1/(p-1)}\) and the rest at zero.
+We have \(q\le1/4\), the second mean is \(4/u\le1\), and the centered
+moment of the second law is
+\[
+ a^p\bigl[(1-q)q^p+q(1-q)^p\bigr]\le2qa^p=1 .
+\]
+Under the second law the deterministic answer for the first law has
+probability at least \(1-q\). Hence the divergence per query is at most
+\(-\log(1-q)\le q/(1-q)\le2q\). From \eqref{eq:test} and \eqref{eq:chain},
+\(n\ge\kappa/(2q)\gtrsim_{p,\delta}u^{p/(p-1)}\).
+
+\paragraph{The critical second moment.}
+The two-atom experiments in Section~\ref{sec:tree} give a lower bound of
+order \(u^2\) at a single location. To obtain the logarithmic factor
+at \(p=2\), spread the second moment evenly over dyadic scales. Set
+\[
+ k=1+\floor{\log_2(u/4)},\qquad
+ D_j=2^j,\qquad w_j=\frac{1}{kD_j^2},\qquad
+ t_j=\frac{2D_j}{u}\qquad (0\le j<k).
+\]
+For \(\theta\in\{-1,1\}\) give \(eD_j\) mass
+\(w_j(1+\theta e t_j)/2\) for each \(e\in\{-1,1\}\), and place the
+remaining mass at zero. These are valid laws because \(\sum_j w_j\le1\)
+and \(t_j\le1/2\). Their raw second moments equal one and their means
+are \(\theta\sum_j w_jD_jt_j=2\theta/u\), so the variances are at most one.
+
+For a query set \(A\) let \(a=P_-(A)\) and \(b=P_+(A)\) under these
+laws. Replace \(A\) by its complement for the calculation if necessary
+to ensure \(b\le1/2\), which preserves binary divergence. If no pair
+\(\{-D_j,D_j\}\) is separated, then \(a=b\). Otherwise let \(\ell\)
+be the first separated index. Only separated pairs contribute to the
+difference, and the less likely atom at index \(\ell\) has mass at least
+\(w_\ell/4\). Thus
+\[
+ |a-b|\le\sum_{j=\ell}^{k-1}w_jt_j\le\frac{4}{kuD_\ell},
+ \qquad b\ge\frac{1}{4kD_\ell^2}.
+\]
+By \eqref{eq:binary}, \(d(a,b)\le128/(ku^2)\) at every history.
+Consequently \eqref{eq:test} and \eqref{eq:chain} imply
+\(n\ge\kappa k u^2/128\gtrsim_\delta u^2\log u\).
+
+For \(p>2\), \eqref{eq:separations} already gives the required moment
+term. The largest of the location bound, the applicable moment bound
+and the batch bound \eqref{eq:batchlower} is at least a third of their
+sum. This proves the lower half of Theorem~\ref{thm:main}.
+
+\section{Localization in one batch}\label{sec:locator}
+
+We now construct a protocol. At the start of a batch, translate the
+observations by the current center. In these coordinates the promise is
+\(|\mu|\le L\), where \(L\ge1\). Translation preserves the central moment
+bound and the form of every allowed query.
+
+\begin{lemma}[Shifted grid]\label{lem:grid}
+For any \(w\ge1\), a single batch produces \(c\in[-L,L]\) such that
+\begin{equation}\label{eq:locator}
+ \Pr\{|c-\mu|>w\}\le 2/w,\qquad
+ \text{number of queries}\le C\left(\log(2L)+\frac{L}{sw}\right)
+\end{equation}
+for an absolute constant \(C\). When \(s=1\), upper thresholds suffice.
+\end{lemma}
+
+\begin{proof}
+Let \(\pi(x)=\max(-L,\min(x,L))\) and take the least integer \(k\ge0\)
+with \(2^k\ge2L/w\). Draw a single shift \(T\) uniformly on \([0,2^k)\),
+independently of the samples. Define the grid index
+\[
+   J(x)=\floor{T+\frac{\pi(x)+L}{w}}
+       \in\{0,\ldots,2^{k+1}-1\}.
+\]
+We estimate the binary digits of \(J(\mu)\). For digit \(i=0,\ldots,k\),
+counting from the least significant, the index range contains
+\(2^{k-i}\) runs of ones in this digit. Each run pulls back under the
+nondecreasing map \(J\) to an interval or the empty set. Group the
+nonempty intervals in sets of at most \(s\), ask one membership query
+per group and take the logical OR of the replies for digit \(i\).
+Every query uses its own sample. The query count is at most
+\[
+  \sum_{i=0}^k\ceil{2^{k-i}/s}\le k+1+2^{k+1}/s ,
+\]
+which satisfies \eqref{eq:locator} since \(2^k\le\max(1,4L/w)\).
+
+For \(B_i(x)=\floor{J(x)/2^i}\), the conditional probability of decoding
+digit \(i\) incorrectly is at most
+\begin{equation}\label{eq:block}
+  \Pr\{B_i(X)\ne B_i(\mu)\mid T\}.
+\end{equation}
+If the true digit is one, the group containing its run answers one
+whenever its own sample lies in the same block as \(\mu\). If the digit
+is zero, a union bound on spurious ones gives the sum of the group
+masses. The groups are disjoint and miss the entire block containing
+\(\mu\), which proves \eqref{eq:block} even with separate samples.
+
+For fixed \(x\), the shift is uniform modulo \(2^i\). The block changes
+only when the shifted arguments cross a multiple of \(2^i\), an event
+of probability at most \(|\pi(x)-\mu|/(w2^i)\). Using
+\(|\pi(X)-\mu|\le V\), averaging and summing over digits gives error
+probability at most \(\sum_{i=0}^k 2^{-i}/w\le2/w\).
+For the decoded integer \(\widehat J\), return
+\[
+  c=\pi\bigl(w(\widehat J+1/2-T)-L\bigr).
+\]
+When all digits are correct the error is at most \(w/2\). Projection
+keeps the output in range even for inconsistent replies.
+
+For thresholds, use every test \(J(X)\ge j\), \(1\le j<2^{k+1}\),
+omitting constants. Each nonconstant test is a closed upper ray.
+Sum the replies, including known constants, to recover an estimate of
+the index. Conditional on \(T\), the sum of individual error probabilities
+equals \(\E[|J(X)-J(\mu)|\mid T]\), by counting changed tests on a
+generic draw. Two arguments at distance \(d\) cross on average \(d\)
+unit boundaries under a uniform shift, as seen by splitting \(d\) into
+integer and fractional parts. Thus the error probability is at most
+\(\E|\pi(X)-\mu|/w\le1/w\). The cost is \(O(1+L/w)\).
+\end{proof}
+
+\section{The final batch with interval queries}\label{sec:final}
+
+The final batch must estimate the mean at accuracy \(1/u\) while its
+location is still uncertain. We use independent observations to obtain
+a coarse center and to measure a finite collection of functions. The
+decoder uses the center to choose one measurement per scale.
+
+\begin{lemma}[One-batch estimation]\label{lem:final}
+Let \(L\ge1\) and \(0<\eta<1/2\). A batch of at most
+\begin{equation}\label{eq:final}
+   C_{p,\eta}\left(\log(2L)+R_p(u)+\frac{Lu^2}{s}\right)
+\end{equation}
+queries suffices to achieve \(\Pr\{|\widehat\mu-\mu|>1/u\}\le2\eta\)
+uniformly over \(|\mu|\le L\).
+\end{lemma}
+
+\subsection{Measuring piecewise affine functions}\label{sec:measure}
+
+Suppose a known function \(g\) satisfies \(|g|\le A\), \(A>0\), and is
+affine on each of \(N\) intervals partitioning \(\R\). Group the pieces
+into sets of at most \(s\) intervals. For each group with union \(G\),
+each sign \(e\in\{-1,1\}\) and each of \(m\) repetitions, ask
+\[
+  \ind\{X\in G,\ e g(X)>A U\},\qquad U\sim\mathrm{Unif}(0,1).
+\]
+All uniforms and samples are mutually independent. On each piece the
+inequality selects an interval or the empty set, so each realized query
+uses at most \(s\) intervals. Multiply each bit by \(eA/m\) and sum to
+obtain \(Z_g\). With \(v_+=\max(v,0)\), the mean of a bit is
+\(\E[\ind\{X\in G\}(e g(X))_+]/A\). Summing with the signs gives the
+mean below. Bounding the variance of a bit by its mean and summing
+without signs gives
+\begin{equation}\label{eq:measurement}
+  \E Z_g=\E g(X),\qquad
+  \Var(Z_g)\le\frac{A\,\E|g(X)|}{m}
+       \le\frac{A^2}{m}\Pr\{g(X)\ne0\}.
+\end{equation}
+The cost is \(2m\ceil{N/s}\) observations. The variance includes the
+randomness of the queries.
+
+\subsection{Representatives at successive scales}\label{sec:representatives}
+
+Run Lemma~\ref{lem:grid} at width \(h_0=2/\eta\) in this batch.
+Independently reserve agents and coins in the same batch for the
+measurements below. Write \(h_j=2^j h_0\), and take \(H=h_J\) to be the
+first of these scales at least \((28u)^{1/(p-1)}\). We allow \(J=0\).
+
+At scale \(h=h_j\) and proposed center \(c\), define
+\[
+ a_h=h\floor{c/h},\qquad d_h=\ceil{L/h}+2,\qquad
+ I_h=[-d_h h,d_h h).
+\]
+Let \(\rho_h(v)=v-8h\floor{(v+4h)/(8h)}\) be the representative of
+\(v\) modulo \(8h\) in \([-4h,4h)\). Define the residual \(f_h\)
+and the corresponding representative \(A_h\) by
+\[
+ f_h(x;c)=
+ \begin{cases}
+   \rho_h(x-a_h) & x\in I_h,\\
+   0 & x\notin I_h,
+ \end{cases}
+ \qquad A_h(x;c)=a_h+f_h(x;c).
+\]
+For each \(j<J\), set \(g_{h_j}(x;c)=A_{2h_j}(x;c)-A_{h_j}(x;c)\).
+We estimate the expectation of the telescoping identity
+\begin{equation}\label{eq:telescope}
+  A_H(x;c)=a_{h_0}+f_{h_0}(x;c)+\sum_{j=0}^{J-1}g_{h_j}(x;c).
+\end{equation}
+Each residual has its own cutoff \(I_h\). This keeps the number of
+pieces at a fine scale independent of \(H\), while \eqref{eq:telescope}
+holds even for \(x\) outside the smaller intervals.
+
+\paragraph{A finite list before the center is known.}
+The function \(f_h\) depends on \(c\) only through \(\floor{c/h}\)
+modulo eight. The increment \(g_h\) depends on the same index modulo
+sixteen. Indeed \(\floor{c/(2h)}=\floor{\floor{c/h}/2}\), so increasing
+the fine index by sixteen adds \(16h\) to both anchors. Both residuals
+and the difference of the anchors remain unchanged, including for
+negative initial indices. Eight choices need not suffice for increments.
+At \(h=1\), \(L\ge8\) and \(x=0\), the centers \(0\) and \(8\) have the
+same index modulo eight but give \(g_1(0;0)=0\) and \(g_1(0;8)=-8\).
+
+\paragraph{Amplitudes and pieces.}
+We have \(|f_h|\le4h\) and \(|g_h|\le13h\) since
+\(a_h-a_{2h}\in\{0,h\}\). For \(f_h\) take the \(2d_h\) half-open bins
+of width \(h\) in \(I_h\) and the two outside rays. Every wrap point
+lies on a bin boundary. For \(g_h\), we have \(I_h\subset I_{2h}\),
+and both cutoffs are on the width-\(h\) grid. The bins of width \(h\)
+in \(I_{2h}\) and the two outside rays therefore suffice for both
+representatives. In either case the number of pieces satisfies
+\(N\le2L/h+14\), using \(4d_{2h}+2\) pieces for the increment.
+
+\paragraph{Cancellation near the mean.}
+Suppose \(|c-\mu|\le h_0\). Whenever \(|x-\mu|\le h\), we have \(x\in I_h\)
+and \(|x-a_h|\le h+h_0+h\le3h\). There is no wrap at \(h\) or at \(2h\).
+Thus
+\begin{equation}\label{eq:cancel}
+  |x-\mu|\le h\quad\Longrightarrow\quad
+  A_h(x;c)=x,\qquad g_h(x;c)=0\quad(h<H).
+\end{equation}
+At the top scale, \(A_H(x;c)=x\) for \(|x-\mu|\le H\), while
+\(|A_H(x;c)-\mu|\le6H\) everywhere. Hence on \(|x-\mu|>H\) the error
+\(|A_H(x;c)-x|\) is at most \(7|x-\mu|\). The bias satisfies
+\begin{equation}\label{eq:bias}
+  |\E A_H(X;c)-\mu|
+   \le7\E[V\ind\{V>H\}]
+   \le7H^{1-p}\E V^p\le\frac{1}{4u}.
+\end{equation}
+
+\subsection{Decoding, variance and sample count}\label{sec:precision}
+
+Set \(K=1024/\eta\). For the base residual use the eight centers
+\(i h_0\), \(0\le i<8\), in Section~\ref{sec:measure} with amplitude
+\(4h_0\) and \(m_{\mathrm b}=\ceil{K u^2 h_0^2}\) repetitions.
+Denote the resulting estimates by \(Z^{\mathrm b}_i\). For each
+\(h=h_j<H\), measure all sixteen increments with centers \(ih\),
+\(0\le i<16\), amplitude \(13h\) and
+\[
+   m_h=\ceil{K u^2h^{2-p}}
+\]
+repetitions. Denote these estimates by \(Z_{j,i}\). Use independent
+samples and uniforms for every measurement. Once all replies have
+arrived, decode \(c\) and return
+\begin{equation}\label{eq:decode}
+  a_{h_0}+Z^{\mathrm b}_{\floor{c/h_0}\bmod 8}
+       +\sum_{j=0}^{J-1} Z_{j,\,\floor{c/h_j}\bmod 16}.
+\end{equation}
+Residues are nonnegative. The decoder computes \(a_{h_0}\) from \(c\).
+Every query in this list is fixed before the localization replies arrive.
+
+Condition on the localization data, including the shift, with
+\(|c-\mu|\le h_0\). The other measurements retain their original joint
+law. The selected estimates are independent and by
+\eqref{eq:measurement} and \eqref{eq:telescope} the conditional mean
+of \eqref{eq:decode} is \(\E A_H(X;c)\) at this fixed \(c\).
+By \eqref{eq:measurement} and \eqref{eq:cancel}, its variance is at most
+\[
+   \frac{16+169\sum_{j<J}h_j^p\Pr\{V>h_j\}}{K u^2}.
+\]
+For a geometric list of scales of ratio two and any \(v\ge0\), summing
+backwards from the largest included scale gives
+\begin{equation}\label{eq:geometric}
+   \sum_{h\le v}h^p\le\frac{v^p}{1-2^{-p}} .
+\end{equation}
+An empty sum is zero. Apply this inequality pointwise at \(v=V\)
+before taking expectations. The sum of the weighted tail probabilities
+is at most \(\E V^p/(1-2^{-p})\le2\). Bounding each tail probability
+separately by \(h_j^{-p}\) would lose a factor of \(J\).
+The variance is therefore at most \(354/(Ku^2)\). By \eqref{eq:bias},
+an error exceeding \(1/u\) requires a deviation of more than \(3/(4u)\)
+from the conditional mean. Chebyshev's inequality bounds the conditional
+failure probability by \(16\cdot354/(9K)\le\eta\). Localization fails
+with probability at most \(\eta\) by \eqref{eq:locator}.
+
+The eight base choices use at most
+\(16m_{\mathrm b}\ceil{(2L/h_0+14)/s}\) bits, which is
+\(O_\eta(u^2(1+L/s))\). The sixteen choices at scale \(h\) use at most
+\(32m_h\ceil{(2L/h+14)/s}\) bits. The total cost of the increments
+is therefore bounded by
+\begin{equation}\label{eq:sumcost}
+   C_\eta\sum_{j<J}(1+u^2h_j^{2-p})\left(1+\frac{L}{s h_j}\right).
+\end{equation}
+Since \(h_0\ge1\), the sums of \(h_j^{-1}\) and \(h_j^{1-p}\) are
+bounded in terms of \(p\) alone. The terms involving \(L/s\) therefore
+cost \(O_{p,\eta}(Lu^2/s)\). Also \(J=O_p(\log u)\), and when \(J>0\)
+we have \(H<2(28u)^{1/(p-1)}\). The remaining geometric sum satisfies
+\[
+  \sum_{j<J}h_j^{2-p}\le
+  \begin{cases}
+      C_p & p>2,\\
+      J & p=2,\\
+      C_p H^{2-p} & 1<p<2 .
+  \end{cases}
+\]
+For \(1<p<2\), \(u^2u^{(2-p)/(p-1)}=u^{p/(p-1)}\). Adding the
+localization cost in \eqref{eq:locator} proves Lemma~\ref{lem:final},
+including the case of no increments. \hfill\(\square\)
+
+\section{The final batch with thresholds alone}\label{sec:rays}
+
+For \(s=1\) we give a second construction for Lemma~\ref{lem:final}
+using only upper thresholds. Integrating threshold responses recovers
+a clipped observation in expectation. Narrow strata control variance
+over the possible mean range, and wider strata suffice in the tails.
+
+In this section let \(H\) be the smallest power of two at least
+\((4u)^{1/(p-1)}\). Set \(w=\eta/(16u^2)\) and \(B_0=L+H\).
+Partition \([-B_0,B_0]\) into strata as follows. Split the central
+interval \([-L-1,L+1]\) into equal strata of width at most \(w\).
+For \(D=1,2,4,\ldots,H/2\), split each of \([L+D,L+2D]\) and its
+reflection into equal strata of width at most \(wD^{p-1}\).
+In every split take the ceiling of the length divided by the width
+bound as the number of strata.
+
+For a stratum with endpoints \(a<b\), put \(\ell_{ab}=b-a\), draw
+\(T_{ab}\) uniformly on \((a,b)\) and obtain the bit
+\(Y_{ab}=\ind\{X_{ab}\ge T_{ab}\}\). All draws and thresholds are
+independent. Return
+\[
+    -B_0+\sum_{[a,b]}\ell_{ab}Y_{ab}.
+\]
+For fixed \(x\), \(\ell_{ab}\Pr\{T_{ab}\le x\}=\min(\ell_{ab},(x-a)_+)\).
+Summing these lengths and subtracting \(B_0\) gives \(x\) clipped to
+\([-B_0,B_0]\). The absolute bias is consequently at most
+\(\E[V\ind\{V>H\}]\le H^{1-p}\le1/(4u)\).
+
+Write \(\ell=\ell_{ab}\) within a stratum. On the right of the mean
+(\(a\ge\mu\)), bound the variance contribution by
+\(\ell^2\Pr\{Y_{ab}=1\}\). On the left (\(b\le\mu\)), use
+\(\ell^2\Pr\{Y_{ab}=0\}\). In the central interval one factor of
+\(\ell\) is at most \(w\). At fixed \(x\) the other factor times the
+corresponding threshold probability is the length of the part of the
+stratum between \(x\) and \(\mu\). These lengths sum to at most
+\(|x-\mu|\), so the total on these central strata is at most
+\(w\E V\le w\). At most one stratum has \(a<\mu<b\). Its variance is
+at most \(w^2\), a term that must be allowed even for a point mass at
+the midpoint. When the mean lies on a boundary the two side bounds
+already cover all central strata.
+
+At scale \(D\) each outer interval has length \(D\). The same side
+bounds and \(\ell\le wD^{p-1}\) give a combined variance contribution
+of at most
+\[
+ wD^p\bigl(\Pr\{X\ge\mu+D\}+\Pr\{X\le\mu-D\}\bigr)
+     =wD^p\Pr\{V\ge D\}.
+\]
+By \eqref{eq:geometric}, the total variance is at most
+\(w+w^2+w/(1-2^{-p})\le4w\). With the bias bound this gives failure
+probability at most \(4w(4u/3)^2\le\eta\).
+
+The number of thresholds is bounded by
+\[
+  1+\frac{2L+2}{w}
+  +2\sum_{D=1,2,4,\ldots,H/2}\left(1+\frac{D^{2-p}}{w}\right).
+\]
+Using \(H<2(4u)^{1/(p-1)}\) and the three geometric sums following
+\eqref{eq:sumcost} gives \(O_{p,\eta}(Lu^2+R_p(u))\), as required.
+
+\section{Combining the batches}\label{sec:combine}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:main}]
+Use the real budget parameter
+\[
+  B=\log(2M)+R_p(u)+\frac{(Mu^2)^{1/r}}s,\qquad
+  \eta=\frac{\delta}{r+1},\qquad h_0=\frac{2}{\eta}.
+\]
+Start at center zero with radius \(L_0=M\). For \(i=1,\ldots,r-1\),
+translate by the current center and apply Lemma~\ref{lem:grid} with
+range \(L_{i-1}\) and width
+\begin{equation}\label{eq:radii}
+    w_i=L_i=\max\left\{h_0,\frac{L_{i-1}}{sB}\right\}.
+\end{equation}
+Add the returned relative location to the current center. Given any
+history for which the current promise holds, the new center is within
+\(L_i\) of the true mean except with probability at most
+\(2/w_i\le\eta\). Each batch uses fresh samples and a fresh shift.
+
+Every preliminary batch costs \(O_{r,\delta}(B)\), since
+\(L_{i-1}/(s w_i)\le B\) and \(L_{i-1}\le\max(M,h_0)\). As \(sB\ge1\),
+iteration of \eqref{eq:radii} gives
+\[
+   L_{r-1}=\max\left\{h_0,\frac{M}{(sB)^{r-1}}\right\}.
+\]
+Translate by the last center, apply Lemma~\ref{lem:final} at radius
+\(L_{r-1}\) and add the center back. Since \(B\ge u^2\) and
+\((sB)^r\ge Mu^2\),
+\[
+    \frac{L_{r-1}u^2}{s}
+      \le\frac{h_0u^2}{s}+\frac{Mu^2}{s^rB^{r-1}}
+      \le(h_0+1)B .
+\]
+The last batch thus costs \(O_{p,r,\delta}(B)\). All radii are
+deterministic, so the total budget holds even on unsuccessful histories.
+Summing the probabilities of a first failure gives at most
+\((r-1)\eta+2\eta=\delta\). For thresholds use the ray construction in
+Lemma~\ref{lem:grid} at every preliminary step and Section~\ref{sec:rays}
+in the last batch. Translation preserves the direction of each threshold.
+Rescaling the estimate by \(\sigma\) completes the upper bound.
+\end{proof}
+
+\clearpage
+\section*{Computational checks}
+The companion script \texttt{verify.py} uses exact arithmetic to check
+finite instances of the arguments. For example, it enumerates all
+\(64\) shared arrays in a three-batch protocol on \(512\) cells and
+independently computes the transcript probabilities in each cell.
+The two calculations give the same expected separation count in every
+cell. Summed over the cells, the expected count is \(1005/8\), whereas
+a single list of six queries with two intervals each could separate
+at most \(24\) query--cell pairs.
+
+At \(p=2\), the script enumerates all binary query sets on the supports
+in Section~\ref{sec:other} for \(k=3,5,7\). Over the \(34{,}944\) sets,
+the largest value of \(ku^2(a-b)^2/[b(1-b)]\) for \(0<b<1\) is
+\(21504/785\), below the bound of \(128\). Further checks cover the
+shifted grid, the residue choices in \eqref{eq:decode}, conditional
+variances, threshold integrals and the budget recurrence.
+The proofs cover the full parameter range independently of these
+finite calculations.
+
+\section*{AI Disclosure}
+Peiwei Wu and Qian Peng conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+
+\begin{thebibliography}{5}
+\bibitem{hu}
+Jiachen Hu and Han Zhong.
+Interaction is not necessary for order-optimal 1-bit mean estimation.
+\href{https://arxiv.org/abs/2608.02538}{arXiv:2608.02538}, 2026.
+
+\bibitem{question}
+Ivan Lau and Jonathan Scarlett.
+\href{https://proceedings.mlr.press/v336/lau26a.html}{Open problem:
+Is interaction necessary for order-optimal 1-bit mean estimation?}
+In \emph{Proceedings of the 39th Conference on Learning Theory},
+Proceedings of Machine Learning Research 336, pp.~7123--7128, 2026.
+
+\bibitem{sequential}
+Ivan Lau and Jonathan Scarlett.
+Order-optimal sequential 1-bit mean estimation in general tail regimes.
+\href{https://arxiv.org/abs/2604.07796}{arXiv:2604.07796}, 2026.
+
+\bibitem{intervals}
+Ivan Lau and Jonathan Scarlett.
+Non-adaptive 1-bit mean estimation: Minimax rates and the
+sample-interval tradeoff.
+\href{https://arxiv.org/abs/2609.08564}{arXiv:2609.08564}, 2026.
+
+\bibitem{miao}
+Yuchen Miao.
+Universal refinement without interaction: Order-optimal 1-bit mean estimation.
+\href{https://arxiv.org/abs/2607.24358}{arXiv:2607.24358}, 2026.
+\end{thebibliography}
+
+\end{document}
