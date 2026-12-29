@@ -729,8 +729,21 @@ variances, threshold integrals and the budget recurrence.
 The proofs cover the full parameter range independently of these
 finite calculations.
 
-\section*{AI Disclosure}
-Peiwei Wu and Qian Peng conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, verification scripting, and manuscript drafting.
+\section*{Formalization}
+The Lean 4 companion proves Theorem~\ref{thm:main} in the original units,
+Lemmas~\ref{lem:count}--\ref{lem:final} and the threshold guarantee of
+Section~\ref{sec:rays}. A random seed fixes a tree of batches. The proof
+integrates success probabilities and separation counts over the seed
+and shows that the least sample cap is feasible.
+
+For the lower bound, the formal proof propagates
+a logarithmic test through the tree. For localization, a deterministic
+code changes one bit between adjacent grid points. The threshold
+construction sets a higher target for the cutoff and achieves the
+same accuracy with a variance bound of \(6w\).
+
+\section*{Author contributions and use of AI}
+Peiwei Wu and Qian Peng conceived the research program, formulated the algorithmic framework and proof strategy, reviewed and revised the manuscript and the Lean 4 formalization scope, and take responsibility for the content of the paper. AI assistants (Antigravity and Codex) contributed to proof exploration, Lean 4 formalization, verification scripting, and manuscript drafting.
 
 \begin{thebibliography}{5}
 \bibitem{hu}

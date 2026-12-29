@@ -3,7 +3,7 @@
   "upload_type": "publication",
   "publication_type": "preprint",
   "publication_date": "2026-12-28",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "access_right": "open",
   "license": "cc-by-4.0",
   "creators": [
@@ -16,7 +16,7 @@
       "orcid": "0009-0009-2486-2485"
     }
   ],
-  "description": "<p>The minimax sample size for one-bit mean estimation in at most r batches with at most s intervals per query is Θ<sub>p,r,δ</sub>(log(2M) + R<sub>p</sub>(u) + (Mu²)<sup>1/r</sup>/s). Each query tests membership of a fresh independent observation in a union of intervals. Only earlier batches can guide the choice of queries. The scalar mean satisfies |μ| ≤ λ and 𝔼|X − μ|<sup>p</sup> ≤ σ<sup>p</sup>. We require absolute error at most ε with probability at least 1 − δ. For fixed p &gt; 1, integer r ≥ 2 and 0 &lt; δ &lt; 1/2, the bounds hold uniformly over M = λ/σ ≥ 1, u = σ/ε ≥ 16 and integers s ≥ 1. The moment term R<sub>p</sub>(u) is u² for p &gt; 2, u² log u for p = 2 and u<sup>p/(p−1)</sup> for 1 &lt; p &lt; 2. The lower bound counts how many pairs of atoms the queries can separate across a tree of batch responses. A matching protocol narrows the mean range before a final batch of multiscale measurements. For s = 1, one-sided thresholds alone attain the same rate.</p><p>The companion Python script uses exact arithmetic to check finite instances of the lower bounds and the estimation procedures.</p>",
+  "description": "<p>The minimax sample size for one-bit mean estimation in at most r batches with at most s intervals per query is Θ<sub>p,r,δ</sub>(log(2M) + R<sub>p</sub>(u) + (Mu²)<sup>1/r</sup>/s). Each query tests membership of a fresh independent observation in a union of intervals. Only earlier batches can guide the choice of queries. The scalar mean satisfies |μ| ≤ λ and 𝔼|X − μ|<sup>p</sup> ≤ σ<sup>p</sup>. We require absolute error at most ε with probability at least 1 − δ. For fixed p &gt; 1, integer r ≥ 2 and 0 &lt; δ &lt; 1/2, the bounds hold uniformly over M = λ/σ ≥ 1, u = σ/ε ≥ 16 and integers s ≥ 1. The moment term R<sub>p</sub>(u) is u² for p &gt; 2, u² log u for p = 2 and u<sup>p/(p−1)</sup> for 1 &lt; p &lt; 2. The lower bound counts how many pairs of atoms the queries can separate across a tree of batch responses. A matching protocol narrows the mean range before a final batch of multiscale measurements. For s = 1, one-sided thresholds alone attain the same rate.</p><p>The Lean 4 companion proves the minimax bounds, the supporting lemmas and the threshold guarantee, and the Python script checks finite examples by exact arithmetic.</p>",
   "keywords": [
     "one-bit mean estimation",
     "minimax sample complexity",
@@ -24,5 +24,12 @@
     "interval queries",
     "threshold queries",
     "central moment bounds"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/zxcipo753/r-batch-s-interval-one-bit-mean-estimation-sharp-minimax-rates",
+      "relation": "isSupplementedBy",
+      "scheme": "url"
+    }
   ]
 }

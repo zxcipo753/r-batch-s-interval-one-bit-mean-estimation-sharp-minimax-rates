@@ -1,5 +1,5 @@
 cff-version: "1.2.0"
-message: "Please cite the accompanying article if you use these results or the verification script."
+message: "Please cite the accompanying article when using its results, companion proofs or verification script."
 type: software
 title: "Sharp Minimax Rates for One-Bit Mean Estimation with r Batches and s Intervals"
 authors:
@@ -10,7 +10,7 @@ authors:
     family-names: "Peng"
     orcid: "https://orcid.org/0009-0009-2486-2485"
     email: "qianpeng@student.unimelb.edu.au"
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-28"
 repository-code: "https://github.com/zxcipo753/r-batch-s-interval-one-bit-mean-estimation-sharp-minimax-rates"
 license: "CC-BY-4.0"
